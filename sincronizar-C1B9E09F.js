@@ -570,7 +570,8 @@
     if (document.getElementById('dojo-sync-css')) return;
     var st = document.createElement('style'); st.id = 'dojo-sync-css';
     st.textContent = [
-      '#dojo-sync-btn{position:relative}',
+      '#dojo-sync-btn{position:relative;width:44px;height:44px;flex:none;display:inline-grid;place-items:center;padding:0;border-radius:50%;border:1px solid transparent;background:transparent;color:var(--tinta,#1c1814);cursor:pointer;font-size:18px;line-height:1}',
+      '#dojo-sync-btn:hover{background:var(--papel-2,#efe7d8)}',
       '#dojo-sync-btn .dsync-ponto{position:absolute;right:7px;bottom:7px;width:10px;height:10px;border-radius:50%;border:2px solid var(--papel,#f6f1e7);background:#9a9186}',
       '#dojo-sync-btn[data-estado=ok] .dsync-ponto{background:#2f7a4a}',
       '#dojo-sync-btn[data-estado=sincronizando] .dsync-ponto{background:#d99a1d}',
@@ -831,11 +832,18 @@
   // ---------------------------------------------------------------- partida
   function jaConectado(o) { var c = lerCfg(); return !!(c && o && c.token === limparToken(o.t) && (!o.g || o.g === c.gist)); }
 
-  function lerHashConexao() {
-    var h = location.hash || '';
+  function limparAncora() {
+    if ((location.hash || '').indexOf('#sync=') !== 0) return;
+    try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { /* nada */ }
+  }
+  // url: o newURL do evento hashchange. Numa aba já aberta, o roteador do Angular pode limpar a URL antes de o evento
+  // chegar aqui (e recolocar a âncora logo depois), então não dá para confiar só em location.hash.
+  function lerHashConexao(url) {
+    var h = url ? (url.indexOf('#') >= 0 ? url.slice(url.indexOf('#')) : '') : (location.hash || '');
     if (h.indexOf('#sync=') !== 0) return null;
     var o = lerConexao(h.slice(1));
-    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* nada */ }
+    limparAncora(); // a chave não fica na barra de endereço
+    setTimeout(limparAncora, 300); setTimeout(limparAncora, 1500);
     return o;
   }
 
@@ -860,7 +868,7 @@
         if (lerCfg() && Date.now() - ultimaTentativa > 45000) sincronizar();
       }
     });
-    window.addEventListener('hashchange', function () { var o = lerHashConexao(); if (!o) return; if (jaConectado(o)) aviso('Este aparelho já está conectado.'); else perguntarConexao(o); }); // link aberto numa aba que já estava aberta
+    window.addEventListener('hashchange', function (ev) { var o = lerHashConexao(ev && ev.newURL); if (!o) return; if (jaConectado(o)) aviso('Este aparelho já está conectado.'); else perguntarConexao(o); }); // link aberto numa aba que já estava aberta
     window.addEventListener('online', function () { if (lerCfg()) sincronizar(); });
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* nada */ }
     if (lerCfg() && !emCurso) defEstado(lerMeta().ultimoSync ? 'ok' : 'sincronizando');
