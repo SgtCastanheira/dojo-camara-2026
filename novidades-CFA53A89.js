@@ -6,6 +6,13 @@
 
   var VERSOES = [
     {
+      id: '2026-11-26-2', data: '26/11/2026', titulo: 'Correção importante no “Desfazer”', itens: [
+        'Corrigido: num aparelho recém-conectado, “Desfazer a última atualização” podia apagar o progresso do aparelho e da nuvem. Agora esse botão não aparece quando apagaria tudo.',
+        'Em aparelho sincronizado, antes de desfazer o Dojô mostra XP, cartões e questões de como está e de como vai ficar, e avisa que a nuvem e os outros aparelhos também mudam.',
+        'Se você se arrepender logo em seguida, o mesmo lugar permite voltar atrás.'
+      ]
+    },
+    {
       id: '2026-11-26', data: '26/11/2026', titulo: 'Treino com questões de concurso e correção que ensina', itens: [
         'Os treinos agora têm 358 questões de provas de concurso (antes eram 110). Elas aparecem marcadas com 📝.',
         'Lei de Licitações (14.133/2021): 29 questões reais de concurso, que antes não existiam no treino.',
